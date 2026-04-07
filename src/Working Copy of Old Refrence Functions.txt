@@ -1,0 +1,64 @@
+// ------------------------------------------------------------
+// Starts all listener tasks for a node
+// ------------------------------------------------------------
+pub fn start_listeners(node: &mut NodeHandle) -> Vec<tokio::task::JoinHandle<()>> {
+    let mut handles = Vec::new();
+
+    // Start log listener
+    if let Some(rx) = node.log_rx.take() {
+        handles.push(tokio::spawn(async move {
+            run_log_listener(rx).await;
+        }));
+    }
+
+    // Start message listener
+    if let Some(rx) = node.message_rx.take() {
+        handles.push(tokio::spawn(async move {
+            run_message_listener(rx).await;
+        }));
+    }
+
+    // Start appcall listener
+    if let Some(rx) = node.appcall_rx.take() {
+        handles.push(tokio::spawn(async move {
+            run_appcall_listener(rx).await;
+        }));
+    }
+
+    // Start attachment listener
+    if let Some(rx) = node.attachment_rx.take() {
+        handles.push(tokio::spawn(async move {
+            run_attachment_listener(rx).await;
+        }));
+    }
+
+    // Start network listener
+    if let Some(rx) = node.network_rx.take() {
+        handles.push(tokio::spawn(async move {
+            run_network_listener(rx).await;
+        }));
+    }
+
+    // Start config listener
+    if let Some(rx) = node.config_rx.take() {
+        handles.push(tokio::spawn(async move {
+            run_config_listener(rx).await;
+        }));
+    }
+
+    // Start route listener
+    if let Some(rx) = node.route_rx.take() {
+        handles.push(tokio::spawn(async move {
+            run_route_listener(rx).await;
+        }));
+    }
+
+    // Start value listener
+    if let Some(rx) = node.value_rx.take() {
+        handles.push(tokio::spawn(async move {
+            run_value_listener(rx).await;
+        }));
+    }
+
+    handles
+}
